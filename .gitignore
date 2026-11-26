@@ -201,3 +201,4 @@ change-checkpoint-model.py
 docshtml/
 Repbase-seqtree-new.st
 Repbase-seqtree.st
+BRIEF-*.md

@@ -1,17 +1,15 @@
 """SeqTree: a mapping from sequence accessions to partitions and nodes in a classification tree."""
 
 from typing import TYPE_CHECKING, List, Optional
-from collections import Counter
 from pathlib import Path
-from attrs import define, field
-from collections import UserDict
-import pickle
 import hashlib
 import typer
 from rich.progress import track
+from hierarchicalsoftmax.treedict import TreeDict, NodeDetail, AlreadyExists  # noqa: F401  AlreadyExists is re-exported
 
 if TYPE_CHECKING:
     from hierarchicalsoftmax import SoftmaxNode
+    from seqbank import SeqBank
 
 
 def str_to_int_hash(s: str) -> int:
@@ -38,178 +36,36 @@ def node_to_str(node: "SoftmaxNode") -> str:
     return result
 
 
-@define
-class SeqDetail:
-    """The details of an accession in a SeqTree.
+# Alias, not a subclass: pickles saved before SeqTree subclassed TreeDict reference
+# `corgi.seqtree.SeqDetail`, and `NodeDetail` has the same `(partition, node_id)` state.
+SeqDetail = NodeDetail
 
-    Args:
-        partition (int): The cross-validation partition of the accession.
-        node (SoftmaxNode): The node in the classification tree. This is not pickled, only `node_id` is.
-        node_id (int): The index of the node, which is used to restore `node` after loading.
+
+class SeqTree(TreeDict):
+    """A TreeDict from sequence accessions to their partition and node in a classification tree.
+
+    Keeps corgi's accession-based method names and adds SeqBank-specific methods.
     """
-
-    partition: int
-    node: "SoftmaxNode" = field(default=None, eq=False)
-    node_id: int = None
-
-    def __getstate__(self):
-        """Return the partition and node ID for pickling, omitting the node object."""
-        return (self.partition, self.node_id)
-
-    def __setstate__(self, state):
-        """Restore the partition and node ID, leaving the node to be resolved later."""
-        self.partition, self.node_id = state
-        self.node = None
-
-
-class AlreadyExists(Exception):
-    """Raised when adding an accession to a SeqTree under a different node to the one it already has."""
-
-    pass
-
-
-class SeqTree(UserDict):
-    """A dictionary from accessions to `SeqDetail` objects which give the partition and the node in a classification tree."""
-
-    def __init__(self, classification_tree=None):
-        """Create an empty accession mapping with the given tree or a new root."""
-        from hierarchicalsoftmax import SoftmaxNode
-
-        super().__init__()
-        self.classification_tree = classification_tree or SoftmaxNode("root")
-
-    def add(self, accession: str, node: "SoftmaxNode", partition: int):
-        """Add an accession and return its sequence details.
-
-        The node must belong to this classification tree. Raise AlreadyExists
-        if the accession is already assigned to a different node.
-        """
-        assert node.root == self.classification_tree
-        if accession in self:
-            old_node = self.node(accession)
-            if not node == old_node:
-                raise AlreadyExists(
-                    f"Accession {accession} already exists in SeqTree at node {self.node(accession)}. Cannot change to {node}"
-                )
-
-        detail = SeqDetail(
-            partition=partition,
-            node=node,
-        )
-        self[accession] = detail
-        return detail
-
-    def merge(self, other: "SeqTree"):
-        """Merge another SeqTree into this one in place.
-
-        Nodes with the same name under matching parents are shared; missing
-        branches are added. Roots must have the same name. Accession entries
-        from other take precedence, with their partitions preserved and nodes
-        remapped into this tree. The other SeqTree is left unchanged.
-        """
-        from hierarchicalsoftmax import SoftmaxNode
-
-        if self.classification_tree.name != other.classification_tree.name:
-            raise ValueError("Cannot merge classification trees with different root names.")
-
-        # Resolve saved node IDs before changing the tree's indexes.
-        existing_nodes = {accession: self.node(accession) for accession in self}
-        incoming = [(accession, other.node(accession), detail.partition) for accession, detail in other.items()]
-        source_nodes = list(other.classification_tree.pre_order_iter())
-        for node in self.classification_tree.pre_order_iter():
-            node.readonly = False
-            node.softmax_start_index = None
-
-        node_map = {other.classification_tree: self.classification_tree}
-        for node in source_nodes[1:]:
-            parent = node_map[node.parent]
-            match = next((child for child in parent.children if child.name == node.name), None)
-            if match is None:
-                match = SoftmaxNode(
-                    node.name,
-                    parent=parent,
-                    alpha=node.alpha,
-                    weight=node.weight,
-                    label_smoothing=node.label_smoothing,
-                    gamma=node.gamma,
-                )
-            node_map[node] = match
-
-        for accession, node in existing_nodes.items():
-            self[accession].node = node
-        for accession, node, partition in incoming:
-            self[accession] = SeqDetail(partition=partition, node=node_map[node])
-        self.set_indexes()
-
-    def set_indexes(self):
-        """Ensure the classification tree has indexes and update stored node IDs."""
-        self.classification_tree.set_indexes_if_unset()
-        for detail in self.values():
-            if detail.node:
-                detail.node_id = self.classification_tree.node_to_id[detail.node]
-
-    def save(self, path: Path):
-        """Index and pickle this SeqTree, creating parent directories as needed."""
-        path = Path(path)
-        path.parent.mkdir(exist_ok=True, parents=True)
-
-        self.set_indexes()
-        with open(path, 'wb') as handle:
-            pickle.dump(self, handle, protocol=pickle.HIGHEST_PROTOCOL)
-
-    @classmethod
-    def load(self, path: Path):
-        """Load and return a SeqTree from a pickle file."""
-        with open(path, 'rb') as handle:
-            return pickle.load(handle)
-
-    def node(self, accession: str):
-        """Return an accession's node, resolving its stored node ID if necessary."""
-        detail = self[accession]
-        if detail.node is not None:
-            return detail.node
-        return self.classification_tree.node_list[detail.node_id]
-
-    def accessions_in_partition(self, partition: int):
-        """Yield accessions assigned to the given partition."""
-        for accession, detail in self.items():
-            if detail.partition == partition:
-                yield accession
-
-    def set_partition(self, pattern: str, partition: int):
-        """Assign the partition to accessions matching a shell-style pattern."""
-        import fnmatch
-
-        for accession in self.keys():
-            if fnmatch.fnmatch(accession, pattern):
-                self[accession].partition = partition
 
     def accessions(self, partition: int | None = None):
         """Return all accession keys or an iterator over the requested partition."""
-        return self.keys() if partition is None else self.accessions_in_partition(partition)
+        return self.keys(partition)
+
+    def accessions_in_partition(self, partition: int):
+        """Yield accessions assigned to the given partition."""
+        return self.keys_in_partition(partition)
+
+    def accessions_to_file(self, file: Path) -> None:
+        """Writes all the accessions of this SeqTree to a file."""
+        return self.keys_to_file(file)
 
     def prune(self, max_depth: int) -> "SeqTree":
         """
-        Prunes the tree to a maximum depth.
+        Returns a new SeqTree with the classification tree truncated to a maximum depth.
+
+        The original SeqTree is not modified, although its tree is indexed (and so becomes read-only).
         """
-        new_tree = SeqTree(self.classification_tree)
-        for accession in track(self.keys()):
-            node = self.node(accession)
-            ancestors = node.ancestors
-            if len(ancestors) >= max_depth:
-                node = ancestors[max_depth - 1]
-            new_tree.add(accession, node, self[accession].partition)
-
-        # Remove any nodes that beyond the max depth
-        for node in new_tree.classification_tree.pre_order_iter():
-            node.readonly = False
-            node.softmax_start_index = None
-            if len(node.ancestors) >= max_depth:
-                node.parent = None
-
-        new_tree.set_indexes()
-
-        return new_tree
+        return self.truncate(max_depth)
 
     def export(
         self,
@@ -263,88 +119,6 @@ class SeqTree(UserDict):
 
                 SeqIO.write(record, f, format)
 
-    def add_counts(self):
-        """Adds a count to each node in the tree."""
-        for node in self.classification_tree.post_order_iter():
-            node.count = 0
-
-        for key in self.keys():
-            node = self.node(key)
-            node.count += 1
-
-    def add_partition_counts(self):
-        """Adds a count to each node in the tree."""
-        for node in self.classification_tree.post_order_iter():
-            node.partition_counts = Counter()
-
-        for key, detail in self.items():
-            node = self.node(key)
-            partition = detail.partition
-            node.partition_counts[partition] += 1
-
-    def render(self, count: bool = False, partition_counts: bool = False, alphabetical: bool = False, **kwargs):
-        """Renders the SeqTree. If `alphabetical` is True, then the children of each node are sorted by name."""
-        if alphabetical:
-            kwargs.setdefault(
-                "childiter",
-                lambda children: sorted(children, key=lambda child: child.name),
-            )
-
-        if partition_counts:
-            self.add_partition_counts()
-            for node in self.classification_tree.post_order_iter():
-                partition_counts_str = "; ".join(
-                    [f"{k}->{node.partition_counts[k]}" for k in sorted(node.partition_counts.keys())]
-                )
-                node.render_str = f"{node.name} {partition_counts_str}"
-            kwargs['attr'] = "render_str"
-        elif count:
-            self.add_counts()
-            for node in self.classification_tree.post_order_iter():
-                node.render_str = f"{node.name} ({node.count})" if getattr(node, "count", 0) else node.name
-
-            kwargs['attr'] = "render_str"
-
-        return self.classification_tree.render(**kwargs)
-
-    def sunburst(self, **kwargs) -> "go.Figure":
-        """
-        Renders the SeqTree as a sunburst plot.
-
-        The count of accessions at each node is used as the value.
-
-        Returns a plotly figure.
-        """
-        from plotly import graph_objects as go
-
-        self.add_counts()
-        labels = []
-        parents = []
-        values = []
-
-        for node in self.classification_tree.pre_order_iter():
-            labels.append(node.name)
-            parents.append(node.parent.name if node.parent else "")
-            values.append(node.count)
-
-        fig = go.Figure(
-            go.Sunburst(
-                labels=labels,
-                parents=parents,
-                values=values,
-                branchvalues="remainder",
-            )
-        )
-
-        fig.update_layout(margin=dict(t=10, l=10, r=10, b=10), **kwargs)
-        return fig
-
-    def accessions_to_file(self, file: Path) -> None:
-        """Writes all the accessions of this SeqTree to a file."""
-        with open(file, "w") as f:
-            for accession in self.keys():
-                print(accession, file=f)
-
     def intersection_seqbank(self, seqbank: "SeqBank") -> List[str]:
         """
         Removes any accession that is not found in a SeqBank.
@@ -356,11 +130,6 @@ class SeqTree(UserDict):
         for accession in missing:
             del self[accession]
         return missing
-
-    def pickle_tree(self, output: Path):
-        """Write the classification tree to a pickle file."""
-        with open(output, 'wb') as pickle_file:
-            pickle.dump(self.classification_tree, pickle_file)
 
 
 app = typer.Typer()
