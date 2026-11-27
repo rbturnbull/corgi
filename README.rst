@@ -47,7 +47,7 @@ The software can be installed using ``pip``
 
     Do not try just ``pip install corgi`` because that is a different package.
 
-Corgi requires Python 3.11 to 3.14. It can also be installed as a command line tool with `uv <https://docs.astral.sh/uv/>`_:
+Corgi requires Python 3.11 to 3.15. It can also be installed as a command line tool with `uv <https://docs.astral.sh/uv/>`_:
 
 .. code-block:: bash
 
@@ -64,6 +64,13 @@ To save static images of SeqTree plots (``seqtree sunburst``), install the optio
 .. code-block:: bash
 
     pip install "bio-corgi[images]"
+
+SeqBanks are stored with the `LMDB <https://lmdb.readthedocs.io/>`_ engine by default, which is always installed.
+To create or read SeqBanks that use the `RocksDict <https://github.com/rocksdict/RocksDict>`_ engine, install the optional ``rocksdict`` extra:
+
+.. code-block:: bash
+
+    pip install "bio-corgi[rocksdict]"
 
 Corgi can also be installed with `conda <https://docs.conda.io/>`_ from the `bioconda <https://bioconda.github.io/>`_ channel:
 

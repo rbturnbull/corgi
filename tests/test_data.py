@@ -209,6 +209,7 @@ def test_training_dataset_reopen_seqbank(seqbank):
     dataset.reopen_seqbank()
     assert dataset.seqbank is not original
     assert dataset[0][0].shape[0] > 0
+    dataset.seqbank.close()  # LMDB cannot open the same environment twice in one process
 
 
 def datamodule(seqbank, **kwargs):

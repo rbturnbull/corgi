@@ -697,7 +697,8 @@ class Corgi(ta.TorchApp):
         ),
         engine: str = ta.Param(
             default="lmdb",
-            help="The storage engine for the output SeqBank: 'lmdb', 'rocksdict' or 'speedict'.",
+            help="The storage engine for the output SeqBank: 'lmdb', 'rocksdict' or 'speedict'. "
+            "'rocksdict' requires installing bio-corgi[rocksdict] and 'speedict' requires seqbank[speedict].",
         ),
         render: Path = ta.Param(default=None, help="The path to render an image of the SeqTree."),
         accessions: Path = ta.Param(default=None, help="The path to write a list of the accessions in the SeqTree."),

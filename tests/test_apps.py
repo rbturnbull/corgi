@@ -203,7 +203,7 @@ def test_app_model_pretrained_default(app, tmp_path):
 def test_app_data(app):
     data = app.data(
         seqtree=TEST_DATA / "seqtree.pkl",
-        seqbank=TEST_DATA / "seqbank.rocksdict.sb",
+        seqbank=TEST_DATA / "seqbank.lmdb.sb",
         batch_size=2,
         validation_partition=1,
     )
@@ -214,7 +214,7 @@ def test_app_data(app):
 
 def test_app_data_requires_inputs(app):
     with pytest.raises(AssertionError):
-        app.data(seqtree=None, seqbank=TEST_DATA / "seqbank.rocksdict.sb")
+        app.data(seqtree=None, seqbank=TEST_DATA / "seqbank.lmdb.sb")
     with pytest.raises(AssertionError):
         app.data(seqtree=TEST_DATA / "seqtree.pkl", seqbank=None)
 

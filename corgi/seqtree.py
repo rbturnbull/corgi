@@ -150,7 +150,10 @@ def intersection_seqbank(
 
     seqtree = SeqTree.load(seqtree)
     seqbank = SeqBank(seqbank)
-    seqtree.intersection_seqbank(seqbank)
+    try:
+        seqtree.intersection_seqbank(seqbank)
+    finally:
+        seqbank.close()
     seqtree.save(output)
 
 
@@ -194,7 +197,10 @@ def export(
 
     seqtree = SeqTree.load(seqtree)
     seqbank = SeqBank(seqbank)
-    seqtree.export(seqbank, output, format=format, length=length, seed=seed, partition=partition)
+    try:
+        seqtree.export(seqbank, output, format=format, length=length, seed=seed, partition=partition)
+    finally:
+        seqbank.close()
 
 
 @app.command()

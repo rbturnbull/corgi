@@ -168,7 +168,8 @@ def refseq_to_seqtree(
         seqbank_output (Path | None): Where to save a new SeqBank containing only the sequences selected for
             the SeqTree.
         engine (str | None): The storage engine for the output SeqBank: 'lmdb' (default), 'rocksdict' or 'speedict'.
-            If not given, then RocksDict is used.
+            'rocksdict' requires the optional ``bio-corgi[rocksdict]`` extra and 'speedict' requires ``seqbank[speedict]``.
+            If None, then seqbank chooses: RocksDict if it is installed, otherwise LMDB.
         render (Path | None): The path to render an image of the SeqTree.
         accessions (Path | None): The path to write a list of the accessions in the SeqTree.
         partitions (int): The number of cross-validation partitions.

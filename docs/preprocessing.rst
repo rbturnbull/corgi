@@ -19,7 +19,8 @@ First, create a SeqBank with the sequences from RefSeq using the `seqbank <https
     seqbank refseq refseq.sb
 
 This will download each raw RefSeq file and save the data for each accession.
-By default, the SeqBank is stored with the RocksDict engine. Use the ``--engine`` option to choose another (see :ref:`seqbank-engines` below).
+The ``seqbank`` tool stores new SeqBanks with the RocksDict engine if it is installed and with LMDB otherwise.
+Use the ``--engine`` option to choose one explicitly (see :ref:`seqbank-engines` below).
 
 Create the SeqTree
 ==================
@@ -63,10 +64,10 @@ Use the ``--engine`` option to choose a different one:
 The available engines are:
 
 ``lmdb``
-    The default. `LMDB <https://lmdb.readthedocs.io/>`_, a memory-mapped key-value store.
+    The default. `LMDB <https://lmdb.readthedocs.io/>`_, a memory-mapped key-value store. It is always installed.
 
 ``rocksdict``
-    `RocksDict <https://github.com/rocksdict/RocksDict>`_. It requires installing ``seqbank[rocksdict]``.
+    `RocksDict <https://github.com/rocksdict/RocksDict>`_. It is optional: install it with ``pip install "bio-corgi[rocksdict]"``.
 
 ``speedict``
     The legacy engine used by older SeqBanks. 
@@ -76,6 +77,7 @@ The ``--engine`` option only applies when a new SeqBank is created.
 When Corgi opens an existing SeqBank, it detects the engine automatically, 
 so no option is needed for training or for the other commands. 
 SeqBanks created before engines were introduced are treated as ``speedict`` banks.
+If a SeqBank uses an engine that is not installed, the error message says which extra to install.
 
 To change the engine of an existing SeqBank, use the ``seqbank convert`` command, which copies it to a new directory:
 

@@ -159,9 +159,7 @@ def catalog(tmp_path):
 
 @pytest.fixture
 def input_seqbank():
-    seqbank = SeqBank(TEST_DATA / "seqbank.rocksdict.sb", engine="rocksdict")
-    yield TEST_DATA / "seqbank.rocksdict.sb"
-    seqbank.close()
+    return TEST_DATA / "seqbank.lmdb.sb"
 
 
 def run_refseq_to_seqtree(tmp_path, catalog, input_seqbank, **kwargs):
@@ -251,6 +249,7 @@ def test_refseq_to_seqtree_rank_overrides(tmp_path, catalog, input_seqbank):
 
 @pytest.mark.parametrize("engine", ["rocksdict", "lmdb"])
 def test_refseq_to_seqtree_seqbank_output(tmp_path, catalog, input_seqbank, engine):
+    pytest.importorskip(engine)  # rocksdict is an optional extra
     seqbank_output = tmp_path / f"output.{engine}.sb"
     seqtree = run_refseq_to_seqtree(tmp_path, catalog, input_seqbank, seqbank_output=seqbank_output, engine=engine)
     output = SeqBank(seqbank_output)
@@ -263,7 +262,7 @@ def test_refseq_to_seqtree_seqbank_output(tmp_path, catalog, input_seqbank, engi
 
 def test_refseq_to_seqtree_gzip_catalog_and_non_dna_prefix(tmp_path):
     seqbank_path = tmp_path / "input.sb"
-    seqbank = SeqBank(seqbank_path, write=True, engine="rocksdict")
+    seqbank = SeqBank(seqbank_path, write=True, engine="lmdb")
     seqbank.add("ACGTACGTAC", "NC_000001.1")
     seqbank.add("ACGTACGTAC", "NP_000001.1")  # In the SeqBank but not a DNA accession
     seqbank.close()

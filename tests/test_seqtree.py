@@ -286,7 +286,7 @@ def seqtree_path():
 
 @pytest.fixture
 def seqbank():
-    seqbank = SeqBank(TEST_DATA / "seqbank.rocksdict.sb", engine="rocksdict")
+    seqbank = SeqBank(TEST_DATA / "seqbank.lmdb.sb", engine="lmdb")
     yield seqbank
     seqbank.close()
 
@@ -449,7 +449,7 @@ def test_cli_intersection_seqbank(seqtree_path, tmp_path):
     modified = tmp_path / "modified.st"
     seqtree.save(modified)
     output = tmp_path / "out.st"
-    invoke("intersection-seqbank", modified, TEST_DATA / "seqbank.rocksdict.sb", output)
+    invoke("intersection-seqbank", modified, TEST_DATA / "seqbank.lmdb.sb", output)
     result = SeqTree.load(output)
     assert "NOT_IN_SEQBANK" not in result
     assert len(result) == 5
@@ -466,7 +466,7 @@ def test_cli_accessions(seqtree_path):
 def test_cli_export(seqtree_path, tmp_path):
     output = tmp_path / "export.fasta"
     invoke(
-        "export", seqtree_path, TEST_DATA / "seqbank.rocksdict.sb", output, "--partition", 2, "--length", 50, "--seed", 3
+        "export", seqtree_path, TEST_DATA / "seqbank.lmdb.sb", output, "--partition", 2, "--length", 50, "--seed", 3
     )
     assert len(list(SeqIO.parse(output, "fasta"))) == 2
 
