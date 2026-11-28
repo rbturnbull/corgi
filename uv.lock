@@ -348,7 +348,7 @@ wheels = [
 
 [[package]]
 name = "bio-corgi"
-version = "0.5.10"
+version = "0.6.0"
 source = { editable = "." }
 dependencies = [
     { name = "appdirs" },
@@ -418,7 +418,7 @@ requires-dist = [
     { name = "seqbank", extras = ["rocksdict"], marker = "extra == 'rocksdict'", specifier = ">=0.5.0" },
     { name = "termgraph", specifier = ">=0.5.3" },
     { name = "torch", specifier = ">=2.0.0" },
-    { name = "torchapp", specifier = ">=0.5.9" },
+    { name = "torchapp", specifier = ">=0.6.0" },
 ]
 provides-extras = ["images", "rocksdict"]
 
@@ -833,6 +833,19 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/27/fb/576f067976d320f5f0114a8d9fa1215425441bb35627b1993e5afd8111e5/cloudpickle-3.1.2.tar.gz", hash = "sha256:7fda9eb655c9c230dab534f1983763de5835249750e85fbcef43aaa30a9a2414", size = 22330, upload-time = "2025-11-03T09:25:26.604Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/88/39/799be3f2f0f38cc727ee3b4f1445fe6d5e4133064ec2e4115069418a5bb6/cloudpickle-3.1.2-py3-none-any.whl", hash = "sha256:9acb47f6afd73f60dc1df93bb801b472f05ff42fa6c84167d25cb206be1fbf4a", size = 22228, upload-time = "2025-11-03T09:25:25.534Z" },
+]
+
+[[package]]
+name = "cluey"
+version = "0.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "rich" },
+    { name = "typer" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ab/31/8f772ab4fdc0539e138d92716ca3dc24ce0825d46deda4b5d11c79ec78eb/cluey-0.2.0.tar.gz", hash = "sha256:f512834d337dd2db346a7eb3d10262f2d03dda4f1f7079d8a45ebdb38f89f084", size = 318086, upload-time = "2026-11-27T07:18:37.359Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0b/fc/71263d50b4833786bd75f243b4393d2bc0f9c0e6a4fd2692aaf11f1d2ee0/cluey-0.2.0-py3-none-any.whl", hash = "sha256:2da318493df92ba7f1c7bca60834d9e59d46fefff169f157498ed0cf79cf4fb1", size = 18205, upload-time = "2026-11-27T07:18:35.197Z" },
 ]
 
 [[package]]
@@ -4877,10 +4890,11 @@ wheels = [
 
 [[package]]
 name = "torchapp"
-version = "0.5.10"
+version = "0.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "appdirs" },
+    { name = "cluey" },
     { name = "cmaes" },
     { name = "cookiecutter" },
     { name = "executing" },
@@ -4905,9 +4919,9 @@ dependencies = [
     { name = "typer" },
     { name = "wandb" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/be/00/72e43a9c26ebd597699729fa99859d85a03556bcfbaeeee44e3121c197f2/torchapp-0.5.10.tar.gz", hash = "sha256:f6b4ec75f45fa7d431f4e1e25be291f499f8af92d196afea19a304e17f288a11", size = 44307, upload-time = "2026-10-26T05:49:24.018Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6d/04/4c40cd70cc100b939091fafd5eda06718f2341fd705ef54c06d4bb6fe3cb/torchapp-0.6.0.tar.gz", hash = "sha256:3b226f547b073c2e19a7702572ff7d847cebd5700642363b5271f1358c9a8228", size = 119704, upload-time = "2026-11-27T21:29:30.872Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/03/81/f2c58ace0c75a730c4def11ce591e628048551088c7772413edcb3e19c4b/torchapp-0.5.10-py3-none-any.whl", hash = "sha256:29e681f1d27c22b7b615efa1e93b6d50ab8cf8c3e749cc2bcc47241ac78339fc", size = 49168, upload-time = "2026-10-26T05:49:25.337Z" },
+    { url = "https://files.pythonhosted.org/packages/38/d0/b258633c0567435ceccf14b506c19bd809e991a5439964fddf7732281dec/torchapp-0.6.0-py3-none-any.whl", hash = "sha256:83bdaa4f53fd5c623d921002654d18f8df2a841d794ab61502175d537f9bfaf5", size = 133007, upload-time = "2026-11-27T21:29:29.657Z" },
 ]
 
 [[package]]

@@ -1,6 +1,6 @@
 [project]
 name = "bio-corgi"
-version = "0.5.10"
+version = "0.6.0"
 description = "Classifier for ORganelle Genomes Inter alia"
 authors = [{name = "Robert Turnbull", email = "robert.turnbull@unimelb.edu.au"}]
 license = "Apache-2.0"
@@ -15,7 +15,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Bio-Informatics",
 ]
 dependencies = [
-    "torchapp>=0.5.9",
+    "torchapp>=0.6.0",
     "biopython>=1.79",
     "humanize>=3.10.0",
     "pyarrow>=5.0.0",
